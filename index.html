@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>114-2 大華中學值班簿 - 答案卡復刻版</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap');
+        
+        :root {
+            /* 參考答案卡的深紅色 */
+            --dahwa-red: #a3262a; 
+        }
+
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background-color: #f3f4f6;
+            padding: 15px;
+        }
+
+        .form-container {
+            background-color: white;
+            max-width: 1050px;
+            margin: 0 auto;
+            padding: 40px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            position: relative;
+            border-top: 8px solid var(--dahwa-red);
+        }
+
+        /* 復刻答案卡左側定位條 */
+        .timing-marks {
+            position: absolute;
+            left: 10px;
+            top: 100px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .mark-block {
+            width: 18px;
+            height: 6px;
+            background-color: #1a1a1a;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            border: 2px solid var(--dahwa-red);
+        }
+
+        th, td {
+            border: 1px solid var(--dahwa-red);
+            padding: 10px;
+            vertical-align: top;
+        }
+
+        .vertical-label {
+            width: 45px;
+            writing-mode: vertical-rl;
+            text-orientation: upright;
+            letter-spacing: 0.2em;
+            font-weight: 700;
+            text-align: center;
+            vertical-align: middle;
+            background-color: #fff5f5;
+            color: var(--dahwa-red);
+        }
+
+        /* 值班人員紅色顯示區 */
+        #selected-personnel {
+            color: var(--dahwa-red);
+            font-weight: 900;
+            font-size: 1.15rem;
+            text-align: center;
+        }
+
+        .personnel-tag {
+            cursor: pointer;
+            padding: 2px 10px;
+            border-radius: 9999px;
+            border: 1px solid #d1d5db;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+        }
+        .personnel-tag.active {
+            background-color: var(--dahwa-red);
+            color: white;
+            border-color: var(--dahwa-red);
+        }
+
+        textarea {
+            width: 100%;
+            border: none;
+            resize: none;
+            outline: none;
+            font-size: 1.05rem;
+            line-height: 1.8;
+            background: transparent;
+        }
+
+        /* 統計表格 */
+        .sub-table {
+            width: 100%;
+            font-size: 0.9rem;
+            border: 1px solid #e5e7eb;
+        }
+        .sub-table th { background-color: #fff5f5; color: var(--dahwa-red); border: 1px solid var(--dahwa-red); padding: 4px; }
+        .sub-table td { border: 1px solid var(--dahwa-red); text-align: center; padding: 4px; }
+        
+        input[type="text"] { border-bottom: 1px dashed #ccc; text-align: center; }
+        input:focus { border-bottom: 1px solid var(--dahwa-red); outline: none; }
+
+        @media print {
+            .no-print { display: none !important; }
+            body { background-color: white; padding: 0; }
+            .form-container { box-shadow: none; width: 100%; max-width: none; padding: 20px; }
+            textarea { height: auto !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="form-container">
+        <div class="timing-marks no-print">
+            <div class="mark-block"></div><div class="mark-block"></div><div class="mark-block"></div>
+            <div class="mark-block"></div><div class="mark-block"></div><div class="mark-block"></div>
+        </div>
+
+        <div class="flex flex-col items-center mb-6">
+            <h1 class="text-3xl font-black tracking-[0.8em] text-[var(--dahwa-red)] mb-2">大華中學值班簿</h1>
+            <div class="w-full border-b-2 border-[var(--dahwa-red)] mb-6"></div>
+            
+            <div class="no-print w-full bg-red-50 p-3 rounded border border-red-100 text-xs mb-4">
+                <strong class="text-red-800">點選值班老師：</strong>
+                <div id="personnel-selector" class="flex flex-wrap gap-2 mt-2"></div>
+            </div>
+        </div>
+        
+        <table>
+            <tr>
+                <th class="w-28 bg-red-50 text-red-800 text-sm italic">DATE / 時間</th>
+                <td class="w-[35%]">
+                    <div class="flex items-center justify-center gap-1 font-bold text-lg">
+                        中華民國 <input type="text" id="year" class="w-12"> 年 
+                        <input type="text" id="month" class="w-8"> 月 
+                        <input type="text" id="day" class="w-8"> 日
+                    </div>
+                </td>
+                <th class="w-28 bg-red-50 text-red-800 text-sm italic">STAFF / 人員</th>
+                <td>
+                    <div id="selected-personnel">請選擇人員</div>
+                </td>
+            </tr>
+
+            <tr>
+                <td class="vertical-label">處理事項</td>
+                <td colspan="3" class="min-h-[200px]">
+                    <textarea placeholder="請敘述本日處理重點..." class="min-h-[180px]"></textarea>
+                </td>
+            </tr>
+
+            <tr>
+                <td class="vertical-label">學生概況</td>
+                <td colspan="3">
+                    <div class="text-xs font-bold text-red-700 mb-2 underline">學生出缺席統計</div>
+                    <table class="sub-table mb-4">
+                        <thead>
+                            <tr>
+                                <th>班級</th><th>三仁</th><th>三義</th><th>三禮</th><th>三智</th><th>二忠</th><th>二勤</th><th>二勇</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="font-bold bg-red-50">上午</td>
+                                <td><input type="text" class="w-full"></td><td><input type="text" class="w-full"></td><td><input type="text" class="w-full"></td>
+                                <td><input type="text" class="w-full"></td><td><input type="text" class="w-full"></td><td><input type="text" class="w-full"></td>
+                                <td><input type="text" class="w-full"></td>
+                            </tr>
+                            <tr>
+                                <td class="font-bold bg-red-50">下午</td>
+                                <td><input type="text" class="w-full"></td><td><input type="text" class="w-full"></td><td><input type="text" class="w-full"></td>
+                                <td><input type="text" class="w-full"></td><td><input type="text" class="w-full"></td><td><input type="text" class="w-full"></td>
+                                <td><input type="text" class="w-full"></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </td>
+            </tr>
+
+            <tr>
+                <td class="vertical-label">交辦與訂餐</td>
+                <td colspan="3">
+                    <textarea placeholder="交辦事項..." class="min-h-[60px] border-b border-gray-100 mb-2"></textarea>
+                    <div class="p-2 bg-gray-50 rounded text-[10px] text-gray-500 italic">
+                        * 註：週六訂餐資訊請確認後填入
+                    </div>
+                </td>
+            </tr>
+        </table>
+
+        <div class="mt-8 flex justify-center gap-4 no-print">
+            <button onclick="window.print()" class="bg-[var(--dahwa-red)] text-white font-bold py-2 px-12 rounded shadow-md hover:opacity-90 transition">
+                列印值班簿 (PDF)
+            </button>
+            <button onclick="setCurrentDate()" class="bg-white border border-gray-300 text-gray-600 font-bold py-2 px-6 rounded hover:bg-gray-50">
+                同步今日日期
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const personnelList = ["陳雅棠", "賴傳湘", "彭淑惠", "謝佳琪", "吳智清", "商育誠", "藍志帆", "鄭詠茵", "朱俊宇", "王新全", "李宏春", "林忠潔", "鍾幸純"];
+        let selectedNames = [];
+
+        function initPersonnelSelector() {
+            const container = document.getElementById('personnel-selector');
+            personnelList.forEach(name => {
+                const span = document.createElement('span');
+                span.innerText = name;
+                span.className = 'personnel-tag';
+                span.onclick = () => toggleName(name, span);
+                container.appendChild(span);
+            });
+        }
+
+        function toggleName(name, element) {
+            if (selectedNames.includes(name)) {
+                selectedNames = selectedNames.filter(n => n !== name);
+                element.classList.remove('active');
+            } else {
+                selectedNames.push(name);
+                element.classList.add('active');
+            }
+            document.getElementById('selected-personnel').innerText = selectedNames.length > 0 ? selectedNames.join('、') : "請選擇人員";
+        }
+
+        function setCurrentDate() {
+            const now = new Date();
+            document.getElementById('year').value = now.getFullYear() - 1911; // 民國年
+            document.getElementById('month').value = now.getMonth() + 1;
+            document.getElementById('day').value = now.getDate();
+        }
+
+        // 自動調整高度
+        document.querySelectorAll('textarea').forEach(el => {
+            el.addEventListener('input', () => {
+                el.style.height = 'auto';
+                el.style.height = el.scrollHeight + 'px';
+            });
+        });
+
+        window.onload = () => {
+            setCurrentDate();
+            initPersonnelSelector();
+        };
+    </script>
+</body>
+</html>
